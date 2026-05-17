@@ -3,217 +3,424 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TradeFlow</title>
+  <title>TradeFlow — Catalogue</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
       --accent: #f0a500;
-      --bg: #0d0d0d;
-      --surface: #161616;
-      --border: #252525;
-      --text: #e8e8e8;
-      --muted: #666;
+      --accent-dim: rgba(240,165,0,0.12);
+      --bg: #0a0a0a;
+      --surface: #141414;
+      --surface2: #1c1c1c;
+      --border: #242424;
+      --text: #ececec;
+      --muted: #5a5a5a;
+      --radius: 12px;
     }
+
+    html { scroll-behavior: smooth; }
 
     body {
       background: var(--bg);
       color: var(--text);
       font-family: 'Segoe UI', system-ui, sans-serif;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* NAV */
+    /* ── NAV ── */
     nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1.2rem 2.5rem;
-      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
       position: sticky;
       top: 0;
-      background: rgba(13,13,13,0.92);
-      backdrop-filter: blur(10px);
-      z-index: 10;
+      z-index: 50;
+      background: rgba(10,10,10,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
     }
 
-    nav .logo {
-      font-size: 1.4rem;
-      font-weight: 800;
+    .logo {
+      font-size: 1.3rem;
+      font-weight: 900;
       color: var(--accent);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
     }
 
-    nav span {
-      font-size: 0.85rem;
-      color: var(--muted);
+    .nav-badge {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(240,165,0,0.25);
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
     }
 
-    /* HERO */
+    /* ── HERO ── */
     .hero {
       text-align: center;
-      padding: 4rem 2rem 3rem;
-      border-bottom: 1px solid var(--border);
+      padding: 5rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 300px;
+      background: radial-gradient(ellipse, rgba(240,165,0,0.1) 0%, transparent 70%);
+      pointer-events: none;
     }
 
     .hero h1 {
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 800;
-      line-height: 1.1;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
     }
 
-    .hero h1 span { color: var(--accent); }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
 
     .hero p {
-      margin-top: 1rem;
+      margin-top: 1.2rem;
       color: var(--muted);
       font-size: 1rem;
-      max-width: 420px;
+      max-width: 380px;
       margin-inline: auto;
+      line-height: 1.6;
     }
 
-    .badge {
-      display: inline-block;
-      margin-top: 1.5rem;
-      padding: 0.35rem 1rem;
-      border: 1px solid var(--border);
+    .hero-pills {
+      display: flex;
+      gap: 0.6rem;
+      justify-content: center;
+      margin-top: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 0.4rem 1rem;
       border-radius: 999px;
       font-size: 0.78rem;
+      border: 1px solid var(--border);
       color: var(--muted);
     }
 
-    /* GALLERY */
-    .gallery-header {
+    .pill.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 2rem 2.5rem 1rem;
+      padding: 1.5rem 2rem 1rem;
       max-width: 1400px;
       margin: 0 auto;
     }
 
-    .gallery-header h2 {
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--muted);
+    .toolbar-label {
+      font-size: 0.78rem;
       text-transform: uppercase;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      font-weight: 600;
     }
 
-    .gallery-header .count {
-      font-size: 0.85rem;
+    .view-toggle {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .view-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--muted);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .view-btn.active, .view-btn:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── GALLERY ── */
+    .gallery-wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
     }
 
     .gallery {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 1px;
-      background: var(--border);
-      max-width: 1400px;
-      margin: 0 auto 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 1rem;
+      transition: all 0.3s;
     }
 
+    .gallery.view-large {
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    }
+
+    .gallery.view-small {
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    /* ── CARD ── */
     .card {
+      border-radius: var(--radius);
+      overflow: hidden;
       background: var(--surface);
       cursor: zoom-in;
-      overflow: hidden;
       position: relative;
+      border: 1px solid var(--border);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.4s ease, transform 0.4s ease,
+                  box-shadow 0.25s, border-color 0.25s;
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card:hover {
+      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      border-color: rgba(240,165,0,0.35);
     }
 
     .card img {
       width: 100%;
-      height: 200px;
+      aspect-ratio: 4/3;
       object-fit: cover;
       display: block;
-      transition: transform 0.35s ease, opacity 0.2s;
+      transition: transform 0.4s ease;
     }
 
-    .card:hover img {
-      transform: scale(1.06);
-      opacity: 0.85;
-    }
+    .card:hover img { transform: scale(1.05); }
 
-    .card .overlay {
-      position: absolute;
-      inset: 0;
+    .card-footer {
+      padding: 0.6rem 0.8rem;
       display: flex;
-      align-items: flex-end;
-      padding: 0.75rem;
-      opacity: 0;
-      transition: opacity 0.25s;
-      background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 60%);
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .card:hover .overlay { opacity: 1; }
-
-    .card .overlay span {
+    .card-footer span {
       font-size: 0.75rem;
-      color: #fff;
+      color: var(--muted);
     }
 
-    /* LIGHTBOX */
+    .card-footer .zoom-icon {
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .card:hover .zoom-icon { opacity: 1; color: var(--accent); }
+
+    /* Skeleton */
+    .skeleton {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: linear-gradient(90deg, var(--surface) 25%, var(--surface2) 50%, var(--surface) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── LIGHTBOX ── */
     .lightbox {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.95);
+      background: rgba(0,0,0,0.96);
       z-index: 200;
       align-items: center;
       justify-content: center;
+      flex-direction: column;
     }
 
     .lightbox.open { display: flex; }
 
-    .lightbox img {
-      max-width: 92vw;
-      max-height: 90vh;
-      object-fit: contain;
-      border-radius: 4px;
+    .lb-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.7), transparent);
+    }
+
+    .lb-counter {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.5);
+      font-variant-numeric: tabular-nums;
     }
 
     .lb-close {
-      position: absolute;
-      top: 1.2rem;
-      right: 1.5rem;
-      font-size: 1.8rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: none;
+      color: #fff;
+      font-size: 1.2rem;
       cursor: pointer;
-      color: var(--muted);
-      transition: color 0.2s;
-      line-height: 1;
-      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
     }
 
-    .lb-close:hover { color: #fff; }
+    .lb-close:hover { background: rgba(255,255,255,0.18); }
+
+    .lb-img-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      max-width: 90vw;
+      max-height: 80vh;
+    }
+
+    .lightbox img {
+      max-width: 88vw;
+      max-height: 78vh;
+      object-fit: contain;
+      border-radius: 8px;
+      transition: opacity 0.2s ease;
+    }
+
+    .lightbox img.fading { opacity: 0; }
 
     .lb-nav {
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(255,255,255,0.07);
-      border: none;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
       color: #fff;
-      font-size: 1.8rem;
-      padding: 0.6rem 1rem;
+      font-size: 1.5rem;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
       cursor: pointer;
-      border-radius: 4px;
-      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
     }
 
     .lb-nav:hover { background: rgba(255,255,255,0.14); }
-    .lb-nav.prev { left: 1rem; }
-    .lb-nav.next { right: 1rem; }
+    .lb-nav.prev { left: -70px; }
+    .lb-nav.next { right: -70px; }
 
-    /* FOOTER */
+    .lb-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: center;
+      padding: 1.5rem;
+      gap: 0.4rem;
+      background: linear-gradient(to top, rgba(0,0,0,0.6), transparent);
+    }
+
+    .lb-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .lb-dot.active {
+      background: var(--accent);
+      transform: scale(1.3);
+    }
+
+    /* ── BACK TO TOP ── */
+    .back-top {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 42px;
+      height: 42px;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 40;
+      box-shadow: 0 4px 16px rgba(240,165,0,0.35);
+    }
+
+    .back-top.visible { opacity: 1; pointer-events: all; }
+    .back-top:hover { transform: translateY(-3px); }
+
+    /* ── FOOTER ── */
     footer {
       text-align: center;
       padding: 2rem;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       border-top: 1px solid var(--border);
-      margin-top: 3rem;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      nav { padding: 0.9rem 1.2rem; }
+      .hero { padding: 3rem 1.2rem 2.5rem; }
+      .toolbar { padding: 1.2rem 1.2rem 0.8rem; }
+      .gallery-wrap { padding: 0 1.2rem 3rem; }
+      .gallery { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+      .lb-nav.prev { left: 0.5rem; }
+      .lb-nav.next { right: 0.5rem; }
+      .back-top { bottom: 1.2rem; right: 1.2rem; }
     }
   </style>
 </head>
@@ -221,69 +428,174 @@
 
 <nav>
   <div class="logo">TradeFlow</div>
-  <span>Catalogue produits</span>
+  <span class="nav-badge">17 produits</span>
 </nav>
 
 <section class="hero">
-  <h1>Nos <span>Produits</span></h1>
-  <p>Découvrez notre sélection. Cliquez sur une image pour l'agrandir.</p>
-  <div class="badge">17 articles disponibles</div>
+  <h1>Notre <em>Catalogue</em></h1>
+  <p>Parcourez notre sélection et cliquez sur une image pour l'explorer.</p>
+  <div class="hero-pills">
+    <span class="pill active">Tous les produits</span>
+    <span class="pill">17 articles</span>
+  </div>
 </section>
 
-<div class="gallery-header">
-  <h2>Galerie</h2>
-  <span class="count">17 images</span>
+<div class="toolbar">
+  <span class="toolbar-label">Galerie</span>
+  <div class="view-toggle">
+    <button class="view-btn active" id="btn-grid" title="Grille normale">⊞</button>
+    <button class="view-btn" id="btn-large" title="Grande vue">⬛</button>
+    <button class="view-btn" id="btn-small" title="Petite vue">⊟</button>
+  </div>
 </div>
 
-<div class="gallery" id="gallery"></div>
+<div class="gallery-wrap">
+  <div class="gallery" id="gallery"></div>
+</div>
 
-<footer>
-  &copy; 2025 TradeFlow &mdash; Tous droits réservés
-</footer>
+<footer>&copy; 2025 TradeFlow &mdash; Tous droits réservés</footer>
 
+<!-- Lightbox -->
 <div class="lightbox" id="lightbox">
-  <span class="lb-close" id="lb-close">&times;</span>
-  <button class="lb-nav prev" id="lb-prev">&#8249;</button>
-  <img id="lb-img" src="" alt="" />
-  <button class="lb-nav next" id="lb-next">&#8250;</button>
+  <div class="lb-top">
+    <span class="lb-counter" id="lb-counter">1 / 17</span>
+    <button class="lb-close" id="lb-close">✕</button>
+  </div>
+  <div class="lb-img-wrap">
+    <button class="lb-nav prev" id="lb-prev">&#8249;</button>
+    <img id="lb-img" src="" alt="" />
+    <button class="lb-nav next" id="lb-next">&#8250;</button>
+  </div>
+  <div class="lb-bottom" id="lb-dots"></div>
 </div>
+
+<!-- Back to top -->
+<button class="back-top" id="back-top" title="Retour en haut">↑</button>
 
 <script>
-  const total = 17;
+  const TOTAL = 17;
   const gallery = document.getElementById('gallery');
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lb-img');
+  const lbCounter = document.getElementById('lb-counter');
+  const lbDots = document.getElementById('lb-dots');
+  const backTop = document.getElementById('back-top');
   let current = 0;
 
-  for (let i = 1; i <= total; i++) {
-    const src = `${i}.jpeg`;
+  /* ── Build gallery ── */
+  for (let i = 1; i <= TOTAL; i++) {
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `
-      <img src="${src}" alt="Produit ${i}" loading="lazy" />
-      <div class="overlay"><span>Produit ${i}</span></div>`;
-    card.addEventListener('click', () => open(i - 1));
+      <div class="skeleton" id="sk-${i}"></div>
+      <img src="${i}.jpeg" alt="Produit ${i}" loading="lazy" style="display:none" data-index="${i-1}" />
+      <div class="card-footer">
+        <span>Produit ${i}</span>
+        <span class="zoom-icon">⤢</span>
+      </div>`;
     gallery.appendChild(card);
+
+    const img = card.querySelector('img');
+    img.onload = () => {
+      document.getElementById(`sk-${i}`).remove();
+      img.style.display = 'block';
+    };
+    img.onerror = () => document.getElementById(`sk-${i}`)?.remove();
+    card.addEventListener('click', () => openLb(i - 1));
   }
 
-  function open(index) {
+  /* ── Fade-in on scroll ── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, idx) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), idx * 40);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.card').forEach(c => observer.observe(c));
+
+  /* ── Dots ── */
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'lb-dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => openLb(i));
+    lbDots.appendChild(d);
+  }
+
+  function updateDots() {
+    document.querySelectorAll('.lb-dot').forEach((d, i) =>
+      d.classList.toggle('active', i === current));
+  }
+
+  /* ── Lightbox ── */
+  function openLb(index) {
     current = index;
     lbImg.src = `${current + 1}.jpeg`;
+    lbCounter.textContent = `${current + 1} / ${TOTAL}`;
+    updateDots();
     lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
   }
 
-  function close() { lightbox.classList.remove('open'); }
+  function closeLb() {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  }
 
-  document.getElementById('lb-close').addEventListener('click', close);
-  document.getElementById('lb-prev').addEventListener('click', () => open((current - 1 + total) % total));
-  document.getElementById('lb-next').addEventListener('click', () => open((current + 1) % total));
-  lightbox.addEventListener('click', e => { if (e.target === lightbox) close(); });
+  function goTo(index) {
+    lbImg.classList.add('fading');
+    setTimeout(() => {
+      current = (index + TOTAL) % TOTAL;
+      lbImg.src = `${current + 1}.jpeg`;
+      lbCounter.textContent = `${current + 1} / ${TOTAL}`;
+      updateDots();
+      lbImg.classList.remove('fading');
+    }, 180);
+  }
+
+  document.getElementById('lb-close').addEventListener('click', closeLb);
+  document.getElementById('lb-prev').addEventListener('click', () => goTo(current - 1));
+  document.getElementById('lb-next').addEventListener('click', () => goTo(current + 1));
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLb(); });
+
+  /* Touch swipe */
+  let touchX = 0;
+  lightbox.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+  lightbox.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1);
+  });
+
+  /* Keyboard */
   document.addEventListener('keydown', e => {
     if (!lightbox.classList.contains('open')) return;
-    if (e.key === 'Escape') close();
-    if (e.key === 'ArrowLeft') open((current - 1 + total) % total);
-    if (e.key === 'ArrowRight') open((current + 1) % total);
+    if (e.key === 'Escape') closeLb();
+    if (e.key === 'ArrowLeft') goTo(current - 1);
+    if (e.key === 'ArrowRight') goTo(current + 1);
   });
+
+  /* ── View toggle ── */
+  const btnGrid = document.getElementById('btn-grid');
+  const btnLarge = document.getElementById('btn-large');
+  const btnSmall = document.getElementById('btn-small');
+
+  function setView(cls, btn) {
+    gallery.className = 'gallery' + (cls ? ' ' + cls : '');
+    [btnGrid, btnLarge, btnSmall].forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  btnGrid.addEventListener('click', () => setView('', btnGrid));
+  btnLarge.addEventListener('click', () => setView('view-large', btnLarge));
+  btnSmall.addEventListener('click', () => setView('view-small', btnSmall));
+
+  /* ── Back to top ── */
+  window.addEventListener('scroll', () => {
+    backTop.classList.toggle('visible', window.scrollY > 400);
+  });
+  backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 </script>
 
 </body>
