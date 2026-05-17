@@ -210,9 +210,13 @@
       transform: translateY(0);
     }
 
-    .card:hover {
-      box-shadow: 0 12px 32px rgba(0,0,0,0.5);
-      border-color: rgba(240,165,0,0.35);
+    @media (hover: hover) {
+      .card:hover {
+        box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+        border-color: rgba(240,165,0,0.35);
+      }
+      .card:hover img { transform: scale(1.05); }
+      .card:hover .zoom-icon { opacity: 1; color: var(--accent); }
     }
 
     .card img {
@@ -221,9 +225,11 @@
       object-fit: cover;
       display: block;
       transition: transform 0.4s ease;
+      opacity: 0;
+      transition: opacity 0.35s ease, transform 0.4s ease;
     }
 
-    .card:hover img { transform: scale(1.05); }
+    .card img.loaded { opacity: 1; }
 
     .card-footer {
       padding: 0.6rem 0.8rem;
@@ -242,8 +248,6 @@
       opacity: 0;
       transition: opacity 0.2s;
     }
-
-    .card:hover .zoom-icon { opacity: 1; color: var(--accent); }
 
     /* Skeleton */
     .skeleton {
@@ -486,21 +490,33 @@
   for (let i = 1; i <= TOTAL; i++) {
     const card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = `
-      <div class="skeleton" id="sk-${i}"></div>
-      <img src="${i}.jpeg" alt="Produit ${i}" loading="lazy" style="display:none" data-index="${i-1}" />
-      <div class="card-footer">
-        <span>Produit ${i}</span>
-        <span class="zoom-icon">⤢</span>
-      </div>`;
-    gallery.appendChild(card);
 
-    const img = card.querySelector('img');
-    img.onload = () => {
-      document.getElementById(`sk-${i}`).remove();
-      img.style.display = 'block';
+    const sk = document.createElement('div');
+    sk.className = 'skeleton';
+
+    const img = document.createElement('img');
+    img.alt = `Produit ${i}`;
+    img.loading = 'lazy';
+    img.dataset.index = i - 1;
+
+    const done = () => {
+      sk.remove();
+      img.classList.add('loaded');
     };
-    img.onerror = () => document.getElementById(`sk-${i}`)?.remove();
+    img.onload = done;
+    img.onerror = done;
+    img.src = `${i}.jpeg`;
+
+    if (img.complete) done();
+
+    const footer = document.createElement('div');
+    footer.className = 'card-footer';
+    footer.innerHTML = `<span>Produit ${i}</span><span class="zoom-icon">⤢</span>`;
+
+    card.appendChild(sk);
+    card.appendChild(img);
+    card.appendChild(footer);
+    gallery.appendChild(card);
     card.addEventListener('click', () => openLb(i - 1));
   }
 
