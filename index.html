@@ -116,13 +116,12 @@
 
 <script>
   const total = 17;
-  const base = 'https://evradchris0-tech.github.io/tradeflow-assets';
   const gallery = document.getElementById('gallery');
   const lightbox = document.getElementById('lightbox');
   const lbImg = document.getElementById('lightbox-img');
 
   for (let i = 1; i <= total; i++) {
-    const src = `${base}/${i}.jpeg`;
+    const src = `${i}.jpeg`;
     const card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = `<img src="${src}" alt="Produit ${i}" loading="lazy" /><span>Image ${i}</span>`;
